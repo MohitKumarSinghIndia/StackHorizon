@@ -3,16 +3,29 @@ using UnityEngine.InputSystem;
 
 public class BlockSpawner : MonoBehaviour
 {
-    public Transform spawnPoint;
+    public static BlockSpawner Instance;
+
+    public Transform hookPoint;
     public PlacementEvaluator evaluator;
 
     Block current;
     Block last;
 
-    void Start()
+    int allowDropAfterFrame = -1;
+
+    void Awake()
     {
-        SpawnBaseBlock();
-        SpawnNextBlock();
+        Instance = this;
+    }
+
+    public void StartSpawning()
+    {
+        current = null;
+        last = null;
+
+        SpawnMovingBlock();
+
+        allowDropAfterFrame = Time.frameCount + 1;
     }
 
     void Update()
@@ -20,39 +33,31 @@ public class BlockSpawner : MonoBehaviour
         if (GameManager.Instance.State != GameState.Playing)
             return;
 
-        // Mobile touch input
-        if (Touchscreen.current != null &&
-            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
-        {
-            DropBlock();
-        }
+        if (Time.frameCount < allowDropAfterFrame)
+            return;
 
-        // Mouse input (Editor / PC)
-        if (Mouse.current != null &&
-            Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            DropBlock();
-        }
+        bool tap =
+            (Touchscreen.current != null &&
+             Touchscreen.current.primaryTouch.press.wasPressedThisFrame) ||
+            (Mouse.current != null &&
+             Mouse.current.leftButton.wasPressedThisFrame);
+
+        if (tap && current != null)
+            current.Drop();
     }
 
-    void SpawnBaseBlock()
-    {
-        last = BlockPool.Instance.Get();
-        last.Initialize(
-            GameManager.Instance.Config.initialBlockWidth,
-            Vector3.zero
-        );
-    }
-
-    void SpawnNextBlock()
+    void SpawnMovingBlock()
     {
         current = BlockPool.Instance.Get();
-        current.Initialize(last.Width, spawnPoint.position);
+        current.Initialize(GameManager.Instance.Config.blockWidth);
+        current.AttachToHook(hookPoint);
+
+        allowDropAfterFrame = Time.frameCount + 1;
     }
 
-    void DropBlock()
+    public void OnBlockLanded(Block landed)
     {
-        bool success = evaluator.Evaluate(current, last);
+        bool success = last == null || evaluator.Evaluate(landed, last);
 
         if (!success)
         {
@@ -61,7 +66,14 @@ public class BlockSpawner : MonoBehaviour
         }
 
         GameManager.Instance.IncreaseHeight();
-        last = current;
-        SpawnNextBlock();
+        last = landed;
+
+        SpawnMovingBlock();
+    }
+
+    public void ResetSpawner()
+    {
+        current = null;
+        last = null;
     }
 }

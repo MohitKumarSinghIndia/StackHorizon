@@ -17,11 +17,13 @@ public class UIManager : Singleton<UIManager>
     {
         hudPanel.gameObject.SetActive(true);
         gameOverPanel.gameObject.SetActive(false);
+        menuPanel.gameObject.SetActive(false);
     }
 
     public void ShowGameOver(int score, int height)
     {
         hudPanel.gameObject.SetActive(false);
+        menuPanel.gameObject.SetActive(false);
         gameOverPanel.Show(score, height);
     }
 

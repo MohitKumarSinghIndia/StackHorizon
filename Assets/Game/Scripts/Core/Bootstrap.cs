@@ -21,6 +21,6 @@ public class Bootstrap : MonoBehaviour
 
     void Start()
     {
-        GameManager.Instance.StartGame();
+        UIManager.Instance.ShowMenu();
     }
 }

@@ -17,7 +17,7 @@ MonoBehaviour:
   perfectThreshold: 0.08
   perfectBonus: 2
   craneSpeed: 3
-  craneRange: 3.5
+  craneRange: 3
   cameraYOffset: 4
   cameraSmooth: 0.25
   shakeStrength: 0.12

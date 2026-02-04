@@ -4,8 +4,8 @@ using UnityEngine;
 public class GameConfig : ScriptableObject
 {
     [Header("Blocks")]
-    public float initialBlockWidth = 3f;
-    public float minBlockWidth = 0.5f;
+    public float blockWidth = 1f;
+    public float blockHeight = 1f;
 
     [Header("Perfect")]
     public float perfectThreshold = 0.08f;

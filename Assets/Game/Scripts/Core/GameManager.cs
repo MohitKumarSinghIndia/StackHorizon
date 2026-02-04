@@ -14,6 +14,7 @@ public class GameManager : Singleton<GameManager>
     public void SetState(GameState state)
     {
         State = state;
+        Debug.Log("Game State -> " + state);
     }
 
     public void StartGame()
@@ -21,9 +22,15 @@ public class GameManager : Singleton<GameManager>
         Score = 0;
         Combo = 0;
         Height = 0;
-        SetState(GameState.Playing);
 
-        UIManager.Instance.ShowMenu();
+        BlockPool.Instance.ClearAll();
+        BlockSpawner.Instance.ResetSpawner();
+        CraneController.Instance.ResetCrane();
+
+        SetState(GameState.Playing);
+        UIManager.Instance.ShowHUD();
+
+        BlockSpawner.Instance.StartSpawning();
     }
 
     public void AddScore(int value)
