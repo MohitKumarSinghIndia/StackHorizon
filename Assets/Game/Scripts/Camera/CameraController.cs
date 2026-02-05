@@ -1,27 +1,55 @@
 using UnityEngine;
+using DG.Tweening;
 
-public class CameraController : MonoBehaviour
+public class CameraController : Singleton<CameraController>
 {
     Vector3 velocity;
+    Vector3 initialPos;
 
-    //void LateUpdate()
-    //{
-    //    if (GameManager.Instance.State != GameState.Playing)
-    //        return;
+    [Header("Shake Camera Child")]
+    public Transform cameraTransform;
 
-    //    float targetY =
-    //        GameManager.Instance.Height *
-    //        GameManager.Instance.Config.blockHeight +
-    //        GameManager.Instance.Config.cameraYOffset;
+    void Start()
+    {
+        initialPos = transform.position;
+    }
 
-    //    Vector3 pos = transform.position;
-    //    pos.y = Mathf.SmoothDamp(
-    //        pos.y,
-    //        targetY,
-    //        ref velocity.y,
-    //        GameManager.Instance.Config.cameraSmooth
-    //    );
+    void LateUpdate()
+    {
+        if (GameManager.Instance.State != GameState.Playing)
+            return;
 
-    //    transform.position = pos;
-    //}
+        float targetY = GameManager.Instance.Height;
+
+        Vector3 pos = transform.position;
+
+        pos.x = initialPos.x;
+        pos.z = initialPos.z;
+
+        pos.y = Mathf.SmoothDamp(
+            pos.y,
+            targetY,
+            ref velocity.y,
+            GameManager.Instance.Config.cameraSmooth
+        );
+
+        transform.position = pos;
+    }
+
+    public void Shake()
+    {
+        if (cameraTransform == null)
+            return;
+
+        cameraTransform.DOComplete();
+
+        cameraTransform.DOShakePosition(
+            0.12f,
+            GameManager.Instance.Config.shakeStrength,
+            10,
+            90,
+            false,
+            true
+        );
+    }
 }

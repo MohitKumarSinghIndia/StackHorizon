@@ -8,12 +8,13 @@ public class ComboSystem : Singleton<ComboSystem>
         GameManager.Instance.AddScore(GameManager.Instance.Config.perfectBonus);
 
         Haptics.Light();
-        ScreenShake.Instance.Shake();
+        CameraController.Instance.Shake();
     }
 
     public void Normal()
     {
         GameManager.Instance.ResetCombo();
         GameManager.Instance.AddScore(1);
+        CameraController.Instance.Shake();
     }
 }

@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b2cdd8794ae39c468c4465feef3d91c, type: 3}
   m_Name: Game Config
   m_EditorClassIdentifier: Assembly-CSharp::GameConfig
-  initialBlockWidth: 3
-  minBlockWidth: 0.5
+  blockWidth: 1
+  blockHeight: 1
+  blockForce: 20
   perfectThreshold: 0.08
   perfectBonus: 2
-  craneSpeed: 3
-  craneRange: 3
-  cameraYOffset: 4
+  craneRange: 3.5
+  craneSpeed: 2.5
+  craneSpeedIncreasePerBlock: 0.15
+  maxCraneSpeedMultiplier: 2.2
   cameraSmooth: 0.25
-  shakeStrength: 0.12
+  shakeStrength: 0.25

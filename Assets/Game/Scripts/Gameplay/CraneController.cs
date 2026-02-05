@@ -1,47 +1,87 @@
 using UnityEngine;
+using DG.Tweening;
 
-public class CraneController : MonoBehaviour
+public class CraneController : Singleton<CraneController>
 {
-    public static CraneController Instance;
-
     public Transform hookPoint;
 
-    float direction = 1f;
     float startX;
-
-    void Awake()
-    {
-        Instance = this;
-    }
+    float currentSpeed;
+    Tween craneTween;
 
     void Start()
     {
         startX = hookPoint.localPosition.x;
+
+        currentSpeed = GameManager.Instance.Config.craneSpeed;
+
+        StartCrane();
+    }
+
+    public void StartCrane()
+    {
+        craneTween?.Kill();
+
+        float range = GameManager.Instance.Config.craneRange;
+        float moveTime = range / currentSpeed;
+
+        Sequence seq = DOTween.Sequence();
+
+        seq.Append(
+            hookPoint.DOLocalMoveX(startX + range, moveTime)
+                .SetEase(Ease.Linear)
+        );
+
+        seq.Append(
+            hookPoint.DOLocalMoveX(startX, moveTime)
+                .SetEase(Ease.Linear)
+        );
+
+        seq.Append(
+            hookPoint.DOLocalMoveX(startX - range, moveTime)
+                .SetEase(Ease.Linear)
+        );
+
+        seq.Append(
+            hookPoint.DOLocalMoveX(startX, moveTime)
+                .SetEase(Ease.Linear)
+        );
+
+        seq.SetLoops(-1);
+
+        craneTween = seq;
+    }
+
+    public void IncreaseSpeed()
+    {
+        float increasePercent = GameManager.Instance.Config.craneSpeedIncreasePerBlock;
+        float baseSpeed = GameManager.Instance.Config.craneSpeed;
+        float maxMultiplier = GameManager.Instance.Config.maxCraneSpeedMultiplier;
+
+        float maxSpeed = baseSpeed * maxMultiplier;
+
+        currentSpeed *= (1f + increasePercent);
+
+        currentSpeed = Mathf.Min(currentSpeed, maxSpeed);
+
+        ResetCrane();
+    }
+
+    public void StopCrane()
+    {
+        craneTween?.Kill();
     }
 
     public void ResetCrane()
     {
-        direction = 1f;
-        hookPoint.localPosition = new Vector3(startX, hookPoint.localPosition.y, hookPoint.localPosition.z);
-    }
+        StopCrane();
 
-    void Update()
-    {
-        if (GameManager.Instance.State != GameState.Playing)
-            return;
+        hookPoint.localPosition = new Vector3(
+            startX,
+            hookPoint.localPosition.y,
+            hookPoint.localPosition.z
+        );
 
-        Vector3 local = hookPoint.localPosition;
-
-        local.x += direction *
-                   GameManager.Instance.Config.craneSpeed *
-                   Time.deltaTime;
-
-        hookPoint.localPosition = local;
-
-        if (Mathf.Abs(local.x - startX) >
-            GameManager.Instance.Config.craneRange)
-        {
-            direction *= -1f;
-        }
+        StartCrane();
     }
 }

@@ -14,6 +14,8 @@ public class Block : MonoBehaviour
     {
         rb = GetComponent<Rigidbody>();
 
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
+
         rb.constraints =
             RigidbodyConstraints.FreezePositionZ |
             RigidbodyConstraints.FreezeRotationX |
@@ -56,9 +58,11 @@ public class Block : MonoBehaviour
         transform.SetParent(null);
 
         rb.isKinematic = false;
-        rb.useGravity = true;
 
-        rb.linearVelocity = Vector3.zero;
+        rb.useGravity = false;
+
+        rb.linearVelocity = Vector3.down * GameManager.Instance.Config.blockForce;
+
         rb.angularVelocity = Vector3.zero;
     }
 
@@ -75,7 +79,7 @@ public class Block : MonoBehaviour
         if (!hasCollided || landed)
             return;
 
-        if (rb.linearVelocity.magnitude < 0.05f)
+        if (Mathf.Abs(rb.linearVelocity.y) < 0.05f)
         {
             landed = true;
 

@@ -65,7 +65,13 @@ public class BlockSpawner : MonoBehaviour
             return;
         }
 
-        GameManager.Instance.IncreaseHeight();
+        GameManager.Instance.AddHeight();
+
+        if (GameManager.Instance.Height % 2 == 0)
+        {
+            CraneController.Instance.IncreaseSpeed();
+        }
+
         last = landed;
 
         SpawnMovingBlock();

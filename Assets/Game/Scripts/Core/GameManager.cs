@@ -27,15 +27,21 @@ public class GameManager : Singleton<GameManager>
         BlockSpawner.Instance.ResetSpawner();
         CraneController.Instance.ResetCrane();
 
+        ResetUI();
         SetState(GameState.Playing);
-        UIManager.Instance.ShowHUD();
 
+        UIManager.Instance.ShowHUD();
         BlockSpawner.Instance.StartSpawning();
     }
 
     public void AddScore(int value)
     {
         Score += value;
+        UIManager.Instance.UpdateScore(Score);
+    }
+    public void ResetScore()
+    {
+        Score = 0;
         UIManager.Instance.UpdateScore(Score);
     }
 
@@ -51,9 +57,15 @@ public class GameManager : Singleton<GameManager>
         UIManager.Instance.UpdateCombo(Combo);
     }
 
-    public void IncreaseHeight()
+    public void AddHeight()
     {
         Height++;
+        UIManager.Instance.UpdateHeight(Height);
+    }
+
+    public void ResetHeight()
+    {
+        Height = 0;
         UIManager.Instance.UpdateHeight(Height);
     }
 
@@ -61,5 +73,12 @@ public class GameManager : Singleton<GameManager>
     {
         SetState(GameState.GameOver);
         UIManager.Instance.ShowGameOver(Score, Height);
+    }
+
+    public void ResetUI()
+    {
+        ResetScore();
+        ResetHeight();
+        ResetCombo();
     }
 }
